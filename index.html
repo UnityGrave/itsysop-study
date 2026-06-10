@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSYSOP Study App</title>
+<style>
+:root{
+  --bg:#0f1419; --panel:#171c24; --panel2:#1e242e; --border:#2a323d;
+  --text:#e6edf3; --muted:#9aa7b4; --accent:#4f9cf9; --accent2:#3b82f6;
+  --green:#22c55e; --red:#ef4444;
+  --unseen:#6b7280; --beginner:#c08457; --guru:#eab308; --master:#a855f7;
+  --good:#16331f; --bad:#3a1d20;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;font-size:15px}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 80px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(15,20,25,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 16px 6px;max-width:980px;margin:0 auto}
+.brand h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+.brand .sub{color:var(--muted);font-size:12.5px}
+nav.tabs{display:flex;gap:4px;max-width:980px;margin:0 auto;padding:0 12px;overflow-x:auto}
+nav.tabs button{background:none;border:none;color:var(--muted);padding:10px 16px;font-size:14.5px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--text)}
+nav.tabs button.active{color:var(--text);border-bottom-color:var(--accent)}
+.tabview{display:none;padding-top:22px}
+.tabview.active{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px}
+h2{font-size:20px;margin:0 0 6px}
+h3{font-size:16px;margin:18px 0 8px}
+.muted{color:var(--muted)}
+.btn{background:var(--accent2);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-size:14.5px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accent)}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+.btn.secondary:hover{background:#262d38}
+.btn.ghost{background:none;border:1px solid var(--border);color:var(--muted)}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+/* progression legend */
+.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.lvchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--panel2)}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+.d0{background:var(--unseen)} .d1{background:var(--beginner)} .d2{background:var(--guru)} .d3{background:var(--master)}
+.arrow{color:var(--muted);font-size:15px}
+.rule{color:var(--muted);font-size:13.5px;margin-top:2px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 4px}
+.chip{background:var(--panel2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;font-weight:600}
+.chip.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+
+/* topic progress */
+.topicrow{margin:14px 0}
+.topicrow .th{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.topicrow .tn{font-weight:600;font-size:14.5px}
+.topicrow .tc{font-size:12.5px;color:var(--muted)}
+.bar{height:14px;border-radius:7px;overflow:hidden;display:flex;background:#0b0f14;border:1px solid var(--border)}
+.bar span{display:block;height:100%}
+.seg0{background:var(--unseen)} .seg1{background:var(--beginner)} .seg2{background:var(--guru)} .seg3{background:var(--master)}
+.overall{font-size:15px;margin-top:4px}
+.overall b{font-size:22px}
+
+/* study */
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--border)}
+.badge.l0{color:#cbd2da} .badge.l1{color:var(--beginner)} .badge.l2{color:var(--guru)} .badge.l3{color:var(--master)}
+.qtopic{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.stem{font-size:16.5px;line-height:1.5;margin:6px 0 16px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);cursor:pointer;font-size:14.5px}
+.opt:hover{border-color:#3a4452}
+.opt input{margin-top:2px;accent-color:var(--accent)}
+.opt.correct{background:var(--good);border-color:var(--green)}
+.opt.wrong{background:var(--bad);border-color:var(--red)}
+.opt.disabled{cursor:default;opacity:.95}
+.opt .mark{margin-left:auto;font-weight:700}
+.opt.correct .mark{color:var(--green)} .opt.wrong .mark{color:var(--red)}
+input.fill{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);font-size:15px}
+input.fill:focus{outline:none;border-color:var(--accent)}
+.seqlist{display:flex;flex-direction:column;gap:8px}
+.seqitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--panel2)}
+.seqitem .sctrl{display:flex;flex-direction:column;gap:2px;margin-left:auto}
+.seqitem button{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:5px;width:26px;height:20px;cursor:pointer;font-size:11px;line-height:1}
+.matchrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.matchrow .ml{flex:1;padding:10px 12px;background:var(--panel2);border:1px solid var(--border);border-radius:9px}
+.matchrow select{flex:1;padding:10px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:9px}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:11px;border:1px solid var(--border);background:var(--panel2)}
+.feedback.ok{border-color:var(--green)} .feedback.no{border-color:var(--red)}
+.fhead{font-weight:700;font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.transition{font-weight:700;font-size:13.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--border)}
+.up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--muted)}
+.expl{font-size:14px;color:#d6dee6;margin-top:4px}
+.answerline{font-size:14px;margin-top:8px}
+.answerline b{color:var(--green)}
+details.tipx{margin-top:12px;border:1px dashed var(--border);border-radius:9px;padding:8px 12px;background:rgba(255,255,255,.02)}
+details.tipx summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600}
+details.tipx .tipbody{font-size:13.5px;color:var(--muted);margin-top:8px}
+.studybar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.progresstext{font-size:13px;color:var(--muted)}
+
+/* reviewer */
+.revlayout{display:flex;gap:18px;align-items:flex-start}
+.revnav{flex:0 0 220px;position:sticky;top:96px}
+.revnav button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--muted);padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:600;border-left:2px solid transparent}
+.revnav button:hover{background:var(--panel2);color:var(--text)}
+.revnav button.active{background:var(--panel2);color:var(--text);border-left-color:var(--accent)}
+.revcontent{flex:1;min-width:0}
+table.kv{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+table.kv th,table.kv td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+table.kv th{background:var(--panel2);font-weight:700}
+table.kv td:first-child{font-weight:600;white-space:nowrap;color:#cfe1ff}
+ul.tight{margin:6px 0;padding-left:20px}
+ul.tight li{margin:5px 0}
+.pill{display:inline-block;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:12.5px;margin:2px 3px 2px 0}
+.mnem{background:rgba(79,156,249,.08);border:1px solid rgba(79,156,249,.25);border-radius:9px;padding:10px 14px;margin:8px 0;font-size:14px}
+.scenario{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:14px 0}
+.scenario h4{margin:0 0 4px;font-size:15px}
+@media(max-width:720px){
+  .revlayout{flex-direction:column}
+  .revnav{position:static;flex:1;width:100%;display:flex;flex-wrap:wrap;gap:4px}
+  .revnav button{width:auto}
+}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span style="font-size:22px">&#127891;</span>
+    <div>
+      <h1>ITSYSOP &mdash; IT System Operations</h1>
+      <div class="sub">Adaptive quiz &middot; Reviewer &middot; Scenario tips &middot; Long Quiz 1 prep</div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="dash" class="active">Dashboard</button>
+    <button data-tab="study">Study</button>
+    <button data-tab="reviewer">Reviewer</button>
+    <button data-tab="tips">Tips</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <!-- DASHBOARD -->
+  <section id="dash" class="tabview active">
+    <div class="card">
+      <h2>Your progression</h2>
+      <div class="legend">
+        <span class="lvchip"><span class="dot d0"></span>Unseen</span><span class="arrow">&rarr;</span>
+        <span class="lvchip"><span class="dot d1"></span>Beginner</span><span class="arrow">&rarr;</span>
+        <span class="lvchip"><span class="dot d2"></span>Guru</span><span class="arrow">&rarr;</span>
+        <span class="lvchip"><span class="dot d3"></span>Master</span>
+      </div>
+      <div class="rule">Seen once = Beginner. Get it right again = Guru, and once more = Master. Miss it and it drops one step (never below Beginner).</div>
+      <div class="overall" id="overall" style="margin-top:14px"></div>
+      <div class="bar" id="overallBar" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Filter by topic</h2>
+      <div class="chips" id="topicChips"></div>
+      <div class="btn-row">
+        <button class="btn" id="btnStart">Start studying</button>
+        <button class="btn secondary" id="btnWeak">Review weakest</button>
+        <button class="btn ghost" id="btnReset">Reset progress</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>By topic</h2>
+      <div id="topicProgress"></div>
+    </div>
+  </section>
+
+  <!-- STUDY -->
+  <section id="study" class="tabview">
+    <div class="card">
+      <div class="studybar">
+        <div>
+          <div class="qtopic" id="studyScope">All topics</div>
+          <div class="progresstext" id="studyProgress"></div>
+        </div>
+        <button class="btn ghost" id="btnChangeScope">Change topic</button>
+      </div>
+      <div id="qcontainer"></div>
+    </div>
+  </section>
+
+  <!-- REVIEWER -->
+  <section id="reviewer" class="tabview">
+    <div class="card">
+      <h2>Reviewer &mdash; study guide</h2>
+      <p class="muted" style="margin:2px 0 0">Pick a topic. The last entry is a cross-topic cheat sheet of the highest-yield facts.</p>
+      <div class="revlayout" style="margin-top:14px">
+        <div class="revnav" id="revNav"></div>
+        <div class="revcontent" id="revContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tips" class="tabview">
+    <div class="card" id="tipsContent">
+      <h2>Scenario tips</h2>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const BANK = [{"id": 1, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A company implements an online expense reimbursement service. Before the service was introduced, employees had to submit paper forms in person. Employees can now submit reimbursement requests from any location using a mobile device. Which concept is most directly illustrated by the new capability provided by the service?", "options": ["Cost", "Utility", "Outcome", "Warranty"], "correct": [1], "explanation": "Utility = 'fitness for purpose' — what the service does (its functionality). Letting employees submit from any location is a new capability the service offers, so it is utility. Warranty would be an assurance like availability or security."}, {"id": 2, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A cloud storage provider advertises that users can securely store and access files from any device. The provider also guarantees 99.99% availability and encrypted storage. Which concept is represented by the guarantee of 99.99% availability?", "options": ["Value", "Utility", "Warranty", "Outcome"], "correct": [2], "explanation": "Warranty = 'fitness for use' — the assurance that the service performs reliably. A 99.99% availability guarantee is an availability assurance, a classic warranty element (alongside capacity, security, and continuity)."}, {"id": 3, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A university deploys a new enrollment system. After one semester, student complaints about registration delays decrease by 60%.", "options": ["Utility", "Outcome", "Output", "Warranty"], "correct": [1], "explanation": "An outcome is the result a stakeholder achieves, enabled by the service's outputs. Fewer registration-delay complaints is a result experienced by students — an outcome — not the deliverable itself."}, {"id": 4, "topic": "Key Concepts of Service Management", "type": "single", "stem": "An HR system automatically generates employment contracts for newly hired employees. The generated contracts are examples of:", "options": ["Outputs", "Value", "Outcomes", "Utility"], "correct": [0], "explanation": "Outputs are the tangible or intangible deliverables produced by an activity. The generated contracts are concrete deliverables (outputs); the business result they enable (e.g., faster hiring) would be the outcome."}, {"id": 5, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A company purchases a managed cybersecurity service. The Chief Information Security Officer approved the service, while security analysts use the service daily to investigate threats. Which stakeholder role is represented by the Chief Information Security Officer?", "options": ["Customer", "User", "Partner", "Supplier"], "correct": [0], "explanation": "The customer is the stakeholder who defines requirements and authorizes/funds the service. The CISO who approved the service is acting in the customer role. Users are those who use it day-to-day."}, {"id": 6, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A company purchases a managed cybersecurity service. The Chief Information Security Officer approved the service, while security analysts use the service daily to investigate threats. Which stakeholder role is represented by the security analysts?", "options": ["User", "Partner", "Customer", "Sponsor"], "correct": [0], "explanation": "A user is the stakeholder who uses the service in daily work. The security analysts who use the service to investigate threats are users; the approving CISO is the customer."}, {"id": 7, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A hospital implements an appointment scheduling system. The system automatically generates daily schedules for physicians. Six months later, patient wait times decrease by 30%. Which concept is represented by the decrease in patient wait times?", "options": ["Outcome", "Utility", "Output", "Warranty"], "correct": [0], "explanation": "An outcome is the result enabled for a stakeholder. The 30% drop in patient wait times is the business result (outcome). The daily schedules the system generates would be the outputs."}, {"id": 8, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A software company invites customers to participate in beta testing before releasing a new feature. Feedback from the customers results in several design improvements. Which concept is most directly illustrated?", "options": ["Value Co-Creation", "Service Provision", "Service Consumption", "Warranty"], "correct": [0], "explanation": "Value co-creation: value is created jointly through active collaboration between provider and consumer. Customers shaping the feature through beta feedback are co-creating value, not receiving it one-way."}, {"id": 9, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A managed service provider monitors a customer's infrastructure, applies patches, and performs regular backups as part of a contracted service. Which activity is the provider performing?", "options": ["Service Consumption", "Value Realization", "Service Provision", "Outcome Management"], "correct": [2], "explanation": "Service provision is what the provider does to deliver the service — managing resources, granting access, and performing service actions like monitoring, patching, and backups."}, {"id": 10, "topic": "Key Concepts of Service Management", "type": "single", "stem": "A company subscribes to a project management platform. Employees use the platform to create tasks, track progress, and collaborate on projects. Which activity are the employees performing?", "options": ["Service Consumption", "Service Provision", "Service Transition", "Service Design"], "correct": [0], "explanation": "Service consumption is what the consumer does — using the provider's resources and performing service actions. Employees creating tasks and collaborating on the platform are consuming the service."}, {"id": 11, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A company invests heavily in a modern customer relationship management platform. Six months later, adoption remains low because employees do not understand how the platform fits into their daily work. Which dimension is most directly being neglected?", "options": ["Organizations and People", "Partners and Suppliers", "Information and Technology", "Value Streams and Processes"], "correct": [0], "explanation": "Organizations & People covers roles, culture, skills, and adoption. Low adoption because staff don't understand how the tool fits their work is a people/culture gap, not a technology fault."}, {"id": 12, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "An organization develops a new online ordering service. The application functions correctly, but orders are frequently delayed because the fulfillment workflow contains unnecessary approval steps. Which dimension is most directly being neglected?", "options": ["Partners and Suppliers", "Value Streams and Processes", "Organizations and People", "Information and Technology"], "correct": [1], "explanation": "Value Streams & Processes covers how work flows end-to-end. The app works, but unnecessary approval steps in the fulfillment workflow cause delays — a process design problem."}, {"id": 13, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A hospital relies on a third-party company to maintain its MRI machines. When the vendor fails to provide maintenance on schedule, several appointments must be postponed. Which dimension is most directly illustrated?", "options": ["Organizations and People", "Value Streams and Processes", "Information and Technology", "Partners and Suppliers"], "correct": [3], "explanation": "Partners & Suppliers covers reliance on third parties. A vendor failing to maintain the MRI machines on schedule is a supplier-dimension issue."}, {"id": 14, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A company introduces a self-service portal for employees. The portal works as designed, but employees continue contacting the service desk because they were never informed that the portal exists. Which dimension requires improvement?", "options": ["Organizations and People", "Partners and Suppliers", "Value Streams and Processes", "Information and Technology"], "correct": [0], "explanation": "Organizations & People also covers communication and awareness. The portal works, but employees were never told it exists — a people/communication gap, not a technical one."}, {"id": 15, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A university stores student records in a centralized database and provides access through multiple web applications used by faculty and students. Which dimension is most directly represented?", "options": ["Value Streams and Processes", "Organizations and People", "Partners and Suppliers", "Information and Technology"], "correct": [3], "explanation": "Information & Technology covers the data and systems used to deliver services. A centralized student-records database accessed through web applications is squarely this dimension."}, {"id": 16, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A company outsources payroll processing to an external provider. Internal systems operate normally, but employees do not receive their salaries because the provider experiences a major outage. Which dimension is most directly illustrated?", "options": ["Value Streams and Processes", "Organizations and People", "Information and Technology", "Partners and Suppliers"], "correct": [3], "explanation": "Partners & Suppliers: payroll is outsourced, and the provider's outage stops salaries from being paid. The failure originates with an external supplier."}, {"id": 17, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "An organization creates a detailed onboarding process for new employees. However, responsibilities are not clearly assigned, resulting in repeated delays and confusion. Which dimension requires improvement?", "options": ["Organizations and People", "Partners and Suppliers", "Information and Technology", "Value Streams and Processes"], "correct": [0], "explanation": "Organizations & People covers clear roles and accountability. A documented process exists, but unassigned responsibilities cause delays — a people/structure gap."}, {"id": 18, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A retail company upgrades its inventory management software. Inventory accuracy improves significantly, but warehouse staff still follow outdated procedures that create bottlenecks. Which dimension is now the primary constraint?", "options": ["Information and Technology", "Partners and Suppliers", "Value Streams and Processes", "Organizations and People"], "correct": [2], "explanation": "Value Streams & Processes is now the constraint: the software improved, but staff still follow outdated procedures that bottleneck the flow of work."}, {"id": 19, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A company launches a customer support chatbot. The chatbot works correctly, but service desk agents cannot access customer conversation histories when issues are escalated. Which dimension is most directly involved?", "options": ["Partners and Suppliers", "Value Streams and Processes", "Organizations and People", "Information and Technology"], "correct": [3], "explanation": "Information & Technology: the chatbot works, but agents can't access conversation histories — the limitation is in information availability/integration between systems."}, {"id": 20, "topic": "Four Dimensions of Service Management", "type": "single", "stem": "A company focuses exclusively on implementing a new service management tool. Little attention is given to staff training, supplier coordination, or workflow design. The implementation struggles despite the tool functioning properly. Which statement best describes the situation?", "options": ["The organization overemphasized the Partners and Suppliers dimension.", "The organization overemphasized the Organizations and People dimension.", "The organization overemphasized the Value Streams and Processes dimension.", "The organization overemphasized the Information and Technology dimension."], "correct": [3], "explanation": "Neglecting the other three dimensions while perfecting only the tool means the organization overemphasized Information & Technology — a balanced approach across all four dimensions is required."}, {"id": 21, "topic": "Guiding Principles", "type": "single", "stem": "A company plans to redesign its service request portal. Before proposing any changes, the team analyzes usage data and discovers that 80% of requests are already being completed successfully through the existing portal. Which guiding principle is being applied?", "options": ["Progress Iteratively with Feedback", "Start Where You Are", "Collaborate and Promote Visibility", "Focus on Value", "Keep It Simple and Practical"], "correct": [1], "explanation": "Start Where You Are: assess the current state with real data before changing anything. Analyzing existing usage to see what already works exemplifies this principle."}, {"id": 22, "topic": "Guiding Principles", "type": "single", "stem": "An organization wants to improve employee onboarding. Rather than redesigning the entire process at once, it pilots a small change with one department and gathers feedback before expanding it. Which guiding principle is being applied?", "options": ["Progress Iteratively with Feedback", "Collaborate and Promote Visibility", "Focus on Value", "Start Where You Are", "Keep It Simple and Practical"], "correct": [0], "explanation": "Progress Iteratively with Feedback: make change in small increments and gather feedback. Piloting with one department before expanding is the textbook example."}, {"id": 23, "topic": "Guiding Principles", "type": "single", "stem": "An organization discovers that different departments have created their own processes for handling employee onboarding. The resulting inconsistencies cause delays and confusion. A cross-functional team is formed to develop a single onboarding approach that all departments will follow. Which guiding principle is most directly being applied?", "options": ["Focus on Value", "Progress Iteratively with Feedback", "Start Where You Are", "Keep It Simple and Practical", "Collaborate and Promote Visibility"], "correct": [4], "explanation": "Collaborate & Promote Visibility: break down silos by working across functions and sharing information. A cross-functional team building one shared approach applies this principle."}, {"id": 24, "topic": "Guiding Principles", "type": "single", "stem": "A company measures the success of a new knowledge base by tracking whether employees resolve issues faster, rather than by counting how many articles were published. Which guiding principle is being applied?", "options": ["Collaborate and Promote Visibility", "Focus on Value", "Start Where You Are", "Progress Iteratively with Feedback", "Keep It Simple and Practical"], "correct": [1], "explanation": "Focus on Value: measure what matters to the outcome (faster issue resolution) rather than vanity output counts (articles published)."}, {"id": 25, "topic": "Guiding Principles", "type": "single", "stem": "A service improvement team proposes a 40-step approval workflow for standard software requests. After review, they reduce it to 5 essential steps. Which guiding principle is being applied?", "options": ["Keep It Simple and Practical", "Collaborate and Promote Visibility", "Start Where You Are", "Progress Iteratively with Feedback", "Focus on Value"], "correct": [0], "explanation": "Keep It Simple & Practical: eliminate steps that don't add value. Cutting a 40-step workflow to 5 essential steps is this principle in action."}, {"id": 26, "topic": "Guiding Principles", "type": "single", "stem": "A company plans to replace its service management platform. Before selecting a new product, the team identifies which existing features are widely used and should be retained. Which guiding principle is being applied?", "options": ["Progress Iteratively with Feedback", "Focus on Value", "Collaborate and Promote Visibility", "Start Where You Are", "Keep It Simple and Practical"], "correct": [3], "explanation": "Start Where You Are: before replacing the platform, the team evaluates the current state to identify valuable existing features worth keeping."}, {"id": 27, "topic": "Guiding Principles", "type": "single", "stem": "A university releases a basic version of a student self-service portal and adds new features every semester based on student feedback. Which guiding principle is being applied?", "options": ["Progress Iteratively with Feedback", "Collaborate and Promote Visibility", "Focus on Value", "Keep It Simple and Practical", "Start Where You Are"], "correct": [0], "explanation": "Progress Iteratively with Feedback: ship a basic version, then add features each semester based on user feedback — incremental delivery with feedback loops."}, {"id": 28, "topic": "Guiding Principles", "type": "single", "stem": "During a major service improvement initiative, leaders publish weekly updates that explain decisions, progress, risks, and upcoming milestones. Which guiding principle is being applied?", "options": ["Collaborate and Promote Visibility", "Keep It Simple and Practical", "Focus on Value", "Start Where You Are", "Progress Iteratively with Feedback"], "correct": [0], "explanation": "Collaborate & Promote Visibility: publishing weekly updates on decisions, progress, risks, and milestones promotes transparency and shared understanding."}, {"id": 29, "topic": "Guiding Principles", "type": "single", "stem": "A company discovers that employees complete twelve forms to request access to a shared drive. The process is simplified into a single online request. Which guiding principle is being applied?", "options": ["Start Where You Are", "Progress Iteratively with Feedback", "Focus on Value", "Collaborate and Promote Visibility", "Keep It Simple and Practical"], "correct": [4], "explanation": "Keep It Simple & Practical: replacing twelve forms with a single request removes unnecessary complexity while preserving the outcome."}, {"id": 30, "topic": "Guiding Principles", "type": "single", "stem": "An IT team proposes several upgrades to an internal reporting system. Before approving the project, leadership asks how each upgrade will improve employee productivity or decision-making. Which guiding principle is most directly being applied?", "options": ["Focus on Value", "Start Where You Are", "Keep It Simple and Practical", "Progress Iteratively with Feedback", "Collaborate and Promote Visibility"], "correct": [0], "explanation": "Focus on Value: every proposed upgrade is judged by how it improves productivity or decision-making, anchoring decisions to value for stakeholders."}, {"id": 31, "topic": "Service Value Chain", "type": "fill", "stem": "A service provider reviews customer complaints, analyzes service performance data, and identifies several opportunities to reduce response times. A team is assigned to implement the recommended changes. Which Service Value Chain activity is most directly illustrated?", "answer": "Improve", "accept": ["Improve"], "explanation": "Improve: continually enhances services and performance. Analyzing complaints and performance data, then implementing changes to reduce response times, is the Improve activity."}, {"id": 32, "topic": "Service Value Chain", "type": "fill", "stem": "A service provider has received conflicting requests from different business units. One group wants faster feature delivery, while another prioritizes system stability. Leadership reviews the organization's objectives and establishes a set of service priorities that all future decisions will follow. Which Service Value Chain activity is most directly illustrated?", "answer": "Plan", "accept": ["Plan"], "explanation": "Plan: sets the shared vision, direction, and priorities. Leadership reconciling conflicting demands by establishing service priorities for all future decisions is Plan."}, {"id": 33, "topic": "Service Value Chain", "type": "fill", "stem": "A software team develops a new mobile application and integrates a third-party payment gateway before deployment. Which Service Value Chain activity is most directly illustrated?", "answer": "Obtain/Build", "accept": ["Obtain/Build"], "explanation": "Obtain/Build: ensures components are available when needed — building the application and integrating the third-party payment gateway falls here."}, {"id": 34, "topic": "Service Value Chain", "type": "fill", "stem": "Before launching a new employee self-service portal, the project team conducts user acceptance testing, develops training materials, and schedules deployment activities. Which Service Value Chain activity is most directly illustrated?", "answer": "Design and Transition", "accept": ["Design and Transition"], "explanation": "Design & Transition: ensures services meet expectations and are ready for use. UAT, training materials, and deployment scheduling before launch are Design & Transition activities."}, {"id": 35, "topic": "Service Value Chain", "type": "fill", "stem": "A service desk receives reports that employees cannot access a critical business application. Analysts investigate the issue and restore access. Which Service Value Chain activity is most directly illustrated?", "answer": "Deliver and Support", "accept": ["Deliver and Support"], "explanation": "Deliver & Support: ongoing delivery and support per agreed specs. Investigating an access incident and restoring service is Deliver & Support."}, {"id": 36, "topic": "Service Value Chain", "type": "fill", "stem": "A company holds workshops with customers to understand expectations for a new service offering before any design work begins. Which Service Value Chain activity is most directly illustrated?", "answer": "Engage", "accept": ["Engage"], "explanation": "Engage: interacting with stakeholders to understand needs. Running customer workshops to capture expectations before design is the Engage activity."}, {"id": 37, "topic": "Service Value Chain", "type": "fill", "stem": "An organization discovers recurring incidents related to a recently deployed application. The team analyzes the root causes and updates operational procedures to prevent future occurrences. Which Service Value Chain activity is most directly illustrated?", "answer": "Improve", "accept": ["Improve"], "explanation": "Improve: analyzing recurring incidents' root causes and updating procedures to prevent recurrence is continual improvement."}, {"id": 38, "topic": "Service Value Chain", "type": "fill", "stem": "A company purchases a commercial software package and customizes it to support a new business process. Which Service Value Chain activity is most directly illustrated?", "answer": "Obtain/Build", "accept": ["Obtain/Build"], "explanation": "Obtain/Build: acquiring components and building/customizing them. Purchasing a package and customizing it for a new process is Obtain/Build."}, {"id": 39, "topic": "Service Value Chain", "type": "fill", "stem": "Senior leaders review market conditions and determine that customer-facing digital services should become a strategic priority. Which Service Value Chain activity is most directly illustrated?", "answer": "Plan", "accept": ["Plan"], "explanation": "Plan: strategic direction-setting. Senior leaders deciding customer-facing digital services should be a strategic priority is the Plan activity."}, {"id": 40, "topic": "Service Value Chain", "type": "fill", "stem": "A newly developed customer portal is being validated, documented, and prepared for release into production. Which Service Value Chain activity is most directly illustrated?", "answer": "Design and Transition", "accept": ["Design and Transition"], "explanation": "Design & Transition: validating, documenting, and preparing a service for release into production is the core of Design & Transition."}, {"id": 41, "topic": "Service Operation Principles", "type": "single", "stem": "A retail company's IT department reports 99.99% server uptime. Despite this, business leaders are concerned because customers continue abandoning purchases during checkout. Which service operation principle is most directly illustrated?", "options": ["Stability vs Responsiveness", "Internal IT View vs External Business View", "Quality vs Cost", "Reactive vs Proactive"], "correct": [1], "explanation": "Internal IT View vs External Business View: IT reports excellent uptime (internal/technical metric) while customers abandon checkout (external/business reality) — a gap between the two views."}, {"id": 42, "topic": "Service Operation Principles", "type": "single", "stem": "A software company delays deployment of a highly requested feature because additional testing is required to reduce the likelihood of service disruption. Which service operation principle is most directly illustrated?", "options": ["Stability vs Responsiveness", "Internal IT View vs External Business View", "Quality vs Cost", "Reactive vs Proactive"], "correct": [0], "explanation": "Stability vs Responsiveness: delaying a wanted feature to test thoroughly favors stability (reliability) over responsiveness (fast delivery)."}, {"id": 43, "topic": "Service Operation Principles", "type": "single", "stem": "A company upgrades server capacity only after multiple performance complaints are submitted by users. Which service operation principle is most directly illustrated?", "options": ["Quality vs Cost", "Internal IT View vs External Business View", "Reactive vs Proactive", "Stability vs Responsiveness"], "correct": [2], "explanation": "Reactive vs Proactive: upgrading capacity only after complaints arrive is reactive — acting after problems occur rather than anticipating them."}, {"id": 44, "topic": "Service Operation Principles", "type": "single", "stem": "A startup chooses redundant infrastructure, premium monitoring tools, and 24/7 vendor support even though doing so significantly increases operating expenses. Which service operation principle is most directly illustrated?", "options": ["Reactive vs Proactive", "Internal IT View vs External Business View", "Stability vs Responsiveness", "Quality vs Cost"], "correct": [3], "explanation": "Quality vs Cost: choosing redundant infrastructure, premium tools, and 24/7 support despite higher expense favors quality over cost."}, {"id": 45, "topic": "Service Operation Principles", "type": "single", "stem": "A network team recommends replacing a core switch because it is approaching end-of-life. Business leaders oppose the proposal because the switch is currently functioning and replacement would temporarily disrupt operations. Which service operation principle is most directly illustrated?", "options": ["Stability vs Responsiveness", "Internal IT View vs External Business View", "Quality vs Cost", "Reactive vs Proactive"], "correct": [1], "explanation": "Internal IT View vs External Business View: IT's technical concern (end-of-life switch) clashes with the business's operational concern (avoid disruption) — competing internal vs external views."}, {"id": 46, "topic": "Service Operation Principles", "type": "single", "stem": "An operations team regularly analyzes utilization trends and upgrades resources before performance degradation is observed by users. Which service operation principle is most directly illustrated?", "options": ["Stability vs Responsiveness", "Quality vs Cost", "Internal IT View vs External Business View", "Reactive vs Proactive"], "correct": [3], "explanation": "Reactive vs Proactive: analyzing trends and upgrading before users notice degradation is proactive — preventing problems before they surface."}, {"id": 47, "topic": "Service Operation Principles", "type": "single", "stem": "A company experiences a major outage caused by an untested configuration change. In response, management introduces stricter change controls, resulting in longer implementation times for future requests. Which service operation principle is most directly illustrated?", "options": ["Stability vs Responsiveness", "Reactive vs Proactive", "Quality vs Cost", "Internal IT View vs External Business View"], "correct": [0], "explanation": "Stability vs Responsiveness: after an outage, tighter change controls increase stability at the cost of slower (less responsive) changes."}, {"id": 48, "topic": "Service Operation Principles", "type": "single", "stem": "A company decides to use a lower-cost hosting provider, accepting occasional performance issues in exchange for reduced operating expenses. Which service operation principle is most directly illustrated?", "options": ["Stability vs Responsiveness", "Reactive vs Proactive", "Quality vs Cost", "Internal IT View vs External Business View"], "correct": [2], "explanation": "Quality vs Cost: accepting occasional performance issues for a cheaper host favors cost over quality."}, {"id": 49, "topic": "Service Operation Principles", "type": "single", "stem": "A service desk reviews a year's worth of incident records and identifies recurring issues that can be prevented through process improvements. Which service operation principle is most directly illustrated?", "options": ["Reactive vs Proactive", "Internal IT View vs External Business View", "Stability vs Responsiveness", "Quality vs Cost"], "correct": [0], "explanation": "Reactive vs Proactive: mining a year of incident records to prevent recurring issues is a proactive improvement approach."}, {"id": 50, "topic": "Service Operation Principles", "type": "single", "stem": "A business unit requests immediate implementation of a configuration change to support a marketing campaign. Operations staff recommend waiting until the next maintenance window to reduce operational risk. Which service operation principle is most directly illustrated?", "options": ["Reactive vs Proactive", "Stability vs Responsiveness", "Quality vs Cost", "Internal IT View vs External Business View"], "correct": [1], "explanation": "Stability vs Responsiveness: the business wants an immediate change (responsiveness) while operations wants to wait for the maintenance window (stability) — the core tension between the two."}, {"id": 51, "topic": "IT Asset Management", "type": "fill", "stem": "An organization discovers that several laptops in its asset register can no longer be physically located. The records indicate that the devices were assigned to employees, but their current locations are unknown. Which IT Asset Management activity is most directly involved?", "answer": "Asset Tracking", "accept": ["Asset Tracking"], "explanation": "Asset Tracking: knowing the current physical location and status of assets. Devices recorded but physically unlocatable points to a tracking gap."}, {"id": 52, "topic": "IT Asset Management", "type": "single", "stem": "During an audit, two laptops with identical model numbers are discovered. The IT team is able to distinguish them because each device has been assigned a unique company identifier. Which IT Asset Management activity is most directly illustrated?", "options": ["", "Asset Identification"], "correct": [1], "explanation": "Asset Identification: assigning each asset a unique identifier (tag/ID) so otherwise-identical devices can be distinguished."}, {"id": 53, "topic": "IT Asset Management", "type": "fill", "stem": "A laptop is reported stolen. The organization knows exactly which employee was assigned the device, when it was issued, and the last recorded location before it disappeared. Which IT Asset Management activity most directly enabled this information to be available?", "answer": "Asset Tracking", "accept": ["Asset Tracking"], "explanation": "Asset Tracking: maintaining assignment and location history. Knowing who held the laptop, when it was issued, and its last location is enabled by tracking."}, {"id": 54, "topic": "IT Asset Management", "type": "fill", "stem": "A department manager is accountable for approving software purchases and ensuring that the software is used appropriately within the department. Which IT Asset Management activity is most directly illustrated?", "answer": "Asset Ownership", "accept": ["Asset Ownership"], "explanation": "Asset Ownership: a named person is accountable for an asset's use and decisions. A manager accountable for software purchases and proper use illustrates ownership."}, {"id": 55, "topic": "IT Asset Management", "type": "fill", "stem": "A server is purchased, deployed, upgraded twice during its useful life, and eventually replaced after seven years. Which IT Asset Management activity is most directly illustrated?", "answer": "Asset Lifecycle Management", "accept": ["Asset Lifecycle Management"], "explanation": "Asset Lifecycle Management: managing the asset across its full life — acquire, deploy, use/maintain (upgrades), and retire/replace after years of service."}, {"id": 56, "topic": "IT Asset Management", "type": "fill", "stem": "An organization maintains a centralized repository containing serial numbers, warranty dates, assigned users, purchase dates, and support contracts for all technology assets. Which IT Asset Management activity is most directly illustrated?", "answer": "Asset Register Management", "accept": ["Asset Register Management"], "explanation": "Asset Register Management: maintaining the central repository (the asset register) of records like serial numbers, warranties, owners, and contracts — the single source of truth."}, {"id": 57, "topic": "IT Asset Management", "type": "fill", "stem": "A company retires a storage array and securely erases all data before sending the equipment to a certified recycling vendor. Which IT Asset Management activity is most directly illustrated?", "answer": "Asset Retirement and Disposal", "accept": ["Asset Retirement and Disposal"], "explanation": "Asset Retirement & Disposal: securely decommissioning assets — wiping data and using a certified recycler at end of life."}, {"id": 58, "topic": "IT Asset Management", "type": "fill", "stem": "An employee transfers from the Manila office to the Cebu office and brings their assigned laptop. IT updates the asset records to reflect the device's new location. Which IT Asset Management activity is most directly illustrated?", "answer": "Asset Tracking", "accept": ["Asset Tracking"], "explanation": "Asset Tracking: updating records to reflect an asset's new location when an employee relocates with their device keeps tracking current."}, {"id": 59, "topic": "IT Asset Management", "type": "fill", "stem": "A company purchases several hundred laptops. Years later, auditors discovered that many devices were never formally assigned to a responsible individual or department. Which IT Asset Management activity was most likely neglected?", "answer": "Asset Ownership", "accept": ["Asset Ownership"], "explanation": "Asset Ownership was neglected: hundreds of laptops were never assigned to a responsible individual or department, so no one is accountable."}, {"id": 60, "topic": "IT Asset Management", "type": "fill", "stem": "A laptop reaches the end of its useful life. The device is replaced with a newer model, but the old laptop remains active in inventory records and continues appearing in asset reports. Which IT Asset Management activity was most likely neglected?", "answer": "Asset Retirement and Disposal", "accept": ["Asset Retirement and Disposal"], "explanation": "Asset Retirement & Disposal was neglected: the replaced laptop was never formally retired, so it lingers as active in inventory and reports."}, {"id": 61, "topic": "Monitoring and Event Management", "type": "single", "stem": "A monitoring system records that a scheduled maintenance activity started at the expected time and is progressing normally. Which type of event is illustrated?", "options": ["Warning", "Exception", "Informational"], "correct": [2], "explanation": "Informational event: a status notification requiring no action. A scheduled maintenance starting on time and progressing normally is purely informational."}, {"id": 62, "topic": "Monitoring and Event Management", "type": "single", "stem": "A server's CPU utilization reaches 82%. The organization has defined 90% as the threshold that requires immediate action. Services continue operating normally. Which type of event is illustrated?", "options": ["Warning", "Exception", "Informational"], "correct": [0], "explanation": "Warning event: a metric approaching a defined threshold where action may soon be needed. CPU at 82% versus a 90% action threshold, with services still normal, is a warning."}, {"id": 63, "topic": "Monitoring and Event Management", "type": "single", "stem": "A monitoring tool detects that a critical database service has unexpectedly stopped and is no longer available to users. Which type of event is illustrated?", "options": ["Informational", "Warning", "Exception"], "correct": [2], "explanation": "Exception event: something has deviated from normal and needs action. A critical database unexpectedly stopping and being unavailable is an exception."}, {"id": 64, "topic": "Monitoring and Event Management", "type": "single", "stem": "A monitoring platform records that CPU utilization on a server decreased from 75% to 35% after a scheduled capacity upgrade. Which type of event is illustrated?", "options": ["Informational", "Exception", "Warning"], "correct": [0], "explanation": "Informational event: a normal status update needing no action. CPU dropping after a planned capacity upgrade is expected, informational data."}, {"id": 65, "topic": "Monitoring and Event Management", "type": "single", "stem": "Available disk space on a file server has steadily declined from 40% to 18% over the past month. The organization's critical threshold is 10%, and users are not currently experiencing any issues. Which type of event is illustrated?", "options": ["Warning", "Informational", "Exception"], "correct": [0], "explanation": "Warning event: a trend heading toward a threshold but not yet breached. Disk space falling from 40% to 18% toward a 10% critical line, with no user impact yet, is a warning."}, {"id": 66, "topic": "Monitoring and Event Management", "type": "single", "stem": "A monitoring platform detects repeated authentication failures between two business applications. Data synchronization has stopped and transactions are no longer being exchanged. Which type of event is illustrated?", "options": ["Exception", "Warning", "Informational"], "correct": [0], "explanation": "Exception event: a failure requiring action. Repeated authentication failures halting data sync and transactions is an exception."}, {"id": 67, "topic": "Monitoring and Event Management", "type": "single", "stem": "A monitoring system records that a previously reported warning condition has returned to normal operating levels. Which type of event is illustrated?", "options": ["Warning", "Exception", "Informational"], "correct": [2], "explanation": "Informational event: a prior warning returning to normal levels is a status update — informational, no action required."}, {"id": 68, "topic": "Monitoring and Event Management", "type": "single", "stem": "A network monitoring system reports increasing packet loss across a WAN connection. Service performance has begun degrading, but connectivity remains available. Which type of event is illustrated?", "options": ["Exception", "Informational", "Warning"], "correct": [2], "explanation": "Warning event: performance is degrading toward a problem but service remains available. Rising WAN packet loss with degraded-but-up connectivity is a warning."}, {"id": 69, "topic": "Monitoring and Event Management", "type": "single", "stem": "A monitoring tool detects that transaction processing times have exceeded the organization's defined maximum acceptable threshold and customers are experiencing delays. Which type of event is illustrated?", "options": ["Informational", "Exception", "Warning"], "correct": [1], "explanation": "Exception event: a defined maximum threshold has been breached and customers are affected — transaction times exceeding the limit is an exception."}, {"id": 70, "topic": "Monitoring and Event Management", "type": "single", "stem": "A monitoring dashboard records that a scheduled user account synchronization completed successfully between two systems. Which type of event is illustrated?", "options": ["Exception", "Warning", "Informational"], "correct": [2], "explanation": "Informational event: a scheduled account synchronization completing successfully is a routine status notification requiring no action."}];
+
+const TOPICS = ["Key Concepts of Service Management","Four Dimensions of Service Management","Guiding Principles","Service Value Chain","Service Operation Principles","IT Asset Management","Monitoring and Event Management"];
+
+const LEVELS = ["Unseen","Beginner","Guru","Master"];
+
+const TOPIC_TIP = {
+ "Key Concepts of Service Management":"tip-keyconcepts",
+ "Four Dimensions of Service Management":"tip-dimensions",
+ "Guiding Principles":"tip-principles",
+ "Service Value Chain":"tip-svc",
+ "Service Operation Principles":"tip-operation",
+ "IT Asset Management":"tip-itam",
+ "Monitoring and Event Management":"tip-events"
+};
+
+const REVIEWER = [
+ {topic:"Key Concepts of Service Management",
+  overview:"Service management exists to co-create value. A service is a means of enabling value co-creation by facilitating outcomes customers want, without the customer owning the specific costs and risks. Value is subjective, perceived (benefits, usefulness, importance), and co-created by provider and consumer together &mdash; never delivered one-way.",
+  concepts:[
+   ["Service","A means of enabling value co-creation by facilitating outcomes customers want, without them managing specific costs and risks."],
+   ["Value","Perceived benefits, usefulness and importance. Subjective and co-created &mdash; not handed over."],
+   ["Utility","Fitness for purpose &mdash; WHAT the service does (its functionality / new capability). 'Does it do what I need?'"],
+   ["Warranty","Fitness for use &mdash; HOW WELL it performs. The assurance: availability, capacity, security, continuity."],
+   ["Output","A tangible or intangible deliverable produced by an activity (e.g., a generated report or contract)."],
+   ["Outcome","The result a stakeholder achieves, enabled by outputs (e.g., shorter wait times, fewer complaints)."],
+   ["Cost / Risk","Service removes costs/risks from the consumer (provider absorbs them) but can also impose them."],
+   ["Customer","Defines requirements and approves/funds the service (the one who commissions it)."],
+   ["User","Uses the service in day-to-day work."],
+   ["Sponsor","Authorizes the budget for service consumption."],
+   ["Service offering","What a provider offers: goods, access to resources, and service actions."],
+   ["Provision / Consumption","Provision = what the provider does (manage resources, grant access). Consumption = what the consumer does (use resources)."]
+  ],
+  pitfalls:[
+   "Utility vs Warranty: a new capability/feature = utility; a guarantee like 99.99% availability or encryption = warranty.",
+   "Output vs Outcome: the deliverable produced = output; the business result it enables = outcome.",
+   "Customer vs User: the approver/funder = customer; the daily hands-on operator = user.",
+   "Value is co-created. Beta testing, workshops, feedback loops = value co-creation, not one-way delivery."
+  ],
+  mnemonics:[
+   "Utility = Useful (WHAT it does). Warranty = Well (HOW WELL / the assurance).",
+   "OutPut = Product (the thing). OutCome = Consequence (the result).",
+   "Customer Commissions &amp; funds; User Uses."
+  ]},
+
+ {topic:"Four Dimensions of Service Management",
+  overview:"Four dimensions must be balanced for any service to work: Organizations &amp; People, Information &amp; Technology, Partners &amp; Suppliers, and Value Streams &amp; Processes. Neglect any one and the service fails even if the others are perfect. (External factors &mdash; political, economic, social, technological, legal, environmental &mdash; surround all four.)",
+  concepts:[
+   ["Organizations &amp; People","Roles, structures, culture, skills, communication, awareness and ADOPTION. The most common 'hidden' answer."],
+   ["Information &amp; Technology","The data, information, knowledge and the systems/technology used to deliver the service."],
+   ["Partners &amp; Suppliers","Third parties, vendors, contracts and external dependencies the service relies on."],
+   ["Value Streams &amp; Processes","How work flows end-to-end: the activities, workflows and process design that turn demand into value."]
+  ],
+  pitfalls:[
+   "Tool works but nobody uses it / wasn't told / lacks training / unclear roles &rarr; Organizations &amp; People (NOT technology).",
+   "A third-party vendor fails or has an outage &rarr; Partners &amp; Suppliers.",
+   "Unnecessary approval steps, outdated procedures, bottlenecks in the flow &rarr; Value Streams &amp; Processes.",
+   "Data not accessible, systems not integrated, no shared database &rarr; Information &amp; Technology.",
+   "Focusing only on the tool while ignoring training/suppliers/workflow = overemphasizing Information &amp; Technology."
+  ],
+  mnemonics:[
+   "OIPV: Organizations, Information, Partners, Value-streams &mdash; balance all four.",
+   "If it's a culture/awareness/role problem, it's PEOPLE &mdash; even when a system is involved."
+  ]},
+
+ {topic:"Guiding Principles",
+  overview:"ITIL 4's guiding principles are recommendations that apply in almost any situation &mdash; like tools in a toolbox. The course focused on five (the full set is seven). Match the scenario's behaviour to the principle.",
+  concepts:[
+   ["Focus on Value","Every decision is judged by the value/outcome it creates for stakeholders (productivity, faster resolution) &mdash; not by activity counts."],
+   ["Start Where You Are","Assess the current state with real data before changing; reuse what already works rather than rebuilding from scratch."],
+   ["Progress Iteratively with Feedback","Change in small increments; pilot, get feedback, then expand. Agile-style release-then-improve."],
+   ["Collaborate &amp; Promote Visibility","Break down silos; work cross-functionally; publish progress, risks and decisions transparently."],
+   ["Keep It Simple &amp; Practical","Remove steps/forms/approvals that don't add value (40 steps &rarr; 5; 12 forms &rarr; 1)."],
+   ["(Think &amp; Work Holistically)","Consider the whole system, not isolated parts. (Full set principle.)"],
+   ["(Optimize &amp; Automate)","Optimize first, then automate the optimized process. (Full set principle.)"]
+  ],
+  pitfalls:[
+   "Start Where You Are (assess/keep existing) vs Focus on Value (judge by the value created) &mdash; the trigger is 'analyze current state' vs 'how does this help the outcome'.",
+   "Progress Iteratively (small pilots, add features over time) vs Keep It Simple (cut/remove steps) &mdash; incrementing vs trimming.",
+   "Cross-functional team + transparency/updates = Collaborate &amp; Promote Visibility."
+  ],
+  mnemonics:[
+   "5 covered: Focus, Start, Progress, Collaborate, Keep-simple.",
+   "'Pilot / small change / feedback' = Iterate. 'Cut steps / simplify' = Keep It Simple."
+  ]},
+
+ {topic:"Service Value Chain",
+  overview:"The Service Value Chain (SVC) is the set of six activities that convert demand into value. Remember them with PIEDOT: Plan, Improve, Engage, Design &amp; Transition, Obtain/Build, Deliver &amp; Support. They are not sequential &mdash; any activity can call any other.",
+  concepts:[
+   ["Plan","Sets the shared vision, direction, priorities and strategy. Trigger words: strategy, priorities, objectives, market direction."],
+   ["Improve","Continual improvement of products, services and practices. Trigger: analyze performance/complaints, root-cause, prevent recurrence."],
+   ["Engage","Interact with stakeholders &mdash; understand needs, gather expectations. Trigger: workshops, customer needs, relationships."],
+   ["Design &amp; Transition","Ensure services meet expectations and are ready for use. Trigger: UAT, validate, document, training, prepare/schedule release."],
+   ["Obtain/Build","Make components available &mdash; acquire or build. Trigger: develop, integrate, purchase + customize, build."],
+   ["Deliver &amp; Support","Ongoing delivery and support per agreed terms. Trigger: restore access, handle incident, day-to-day support."]
+  ],
+  pitfalls:[
+   "Plan vs Improve: setting future direction/priorities = Plan; fixing/optimizing what exists = Improve.",
+   "Engage vs Deliver &amp; Support: understanding needs up front = Engage; resolving a live issue = Deliver &amp; Support.",
+   "Obtain/Build vs Design &amp; Transition: acquiring or building components = Obtain/Build; validating/preparing for release = Design &amp; Transition.",
+   "Canvas is case-sensitive in the real quiz. Exact names: Plan, Improve, Engage, Obtain/Build, Design and Transition, Deliver and Support."
+  ],
+  mnemonics:[
+   "PIE-DOT: Plan, Improve, Engage, Design&amp;transition, Obtain/build, deliver&amp;supporT.",
+   "'Build or buy it' = Obtain/Build. 'Get it ready to ship' = Design &amp; Transition."
+  ]},
+
+ {topic:"Service Operation Principles",
+  overview:"Service operation is about balancing four competing tensions. Every scenario weighs one pair against the other &mdash; identify the two forces in conflict.",
+  concepts:[
+   ["Internal IT View vs External Business View","Internal = systems, components, technical metrics (e.g., uptime). External = customer/business experience &amp; outcomes."],
+   ["Stability vs Responsiveness","Stability = reliability, controlled/slow change. Responsiveness = speed, fast change to meet demand."],
+   ["Reactive vs Proactive","Reactive = act AFTER a problem (fix on complaint). Proactive = act BEFORE (trend analysis, prevention)."],
+   ["Quality vs Cost","Quality = invest more for reliability/performance. Cost = save money, accept lower performance."]
+  ],
+  pitfalls:[
+   "Great technical metric but poor customer experience &rarr; Internal vs External.",
+   "Slow down / add controls / test more for reliability, or wait for maintenance window &rarr; Stability vs Responsiveness.",
+   "Upgrade only after complaints = Reactive; upgrade before degradation = Proactive (Reactive vs Proactive).",
+   "Pay premium for redundancy vs pick cheaper-with-issues &rarr; Quality vs Cost."
+  ],
+  mnemonics:[
+   "Four balances: I-E (view), S-R (change), R-P (timing), Q-C (money).",
+   "'Before the problem' = Proactive. 'After the problem' = Reactive."
+  ]},
+
+ {topic:"IT Asset Management",
+  overview:"IT Asset Management (ITAM) maximizes value, controls cost, manages risk, supports decisions, and meets compliance. Assets move through a lifecycle: Acquire &rarr; Use/Maintain &rarr; Retire. The asset register is the single source of truth.",
+  concepts:[
+   ["Asset Identification","Give each asset a UNIQUE identifier/tag so otherwise-identical devices can be told apart."],
+   ["Asset Ownership","A named person/department is ACCOUNTABLE for the asset's use and decisions."],
+   ["Asset Tracking","Know each asset's current LOCATION, status and assignment history (who has it, where, since when)."],
+   ["Asset Register Management","Maintain the central REPOSITORY of asset records (serials, warranties, owners, contracts)."],
+   ["Asset Lifecycle Management","Manage the asset across its WHOLE life: acquire, deploy, maintain/upgrade, replace/retire."],
+   ["Asset Retirement &amp; Disposal","Securely decommission at end of life: wipe data, remove from active records, recycle responsibly."]
+  ],
+  pitfalls:[
+   "Identification (unique tag to distinguish) vs Tracking (where it is / who holds it now).",
+   "Ownership (accountable person) vs Register Management (the data store itself).",
+   "Lifecycle Management (whole life, multiple stages) vs Retirement &amp; Disposal (end stage only).",
+   "Device still showing as active after replacement = Retirement &amp; Disposal neglected.",
+   "Devices never assigned to anyone = Asset Ownership neglected."
+  ],
+  mnemonics:[
+   "Tag it (Identify), Own it (Ownership), Find it (Track), Record it (Register), Live it (Lifecycle), End it (Retire).",
+   "'Where is it / who has it' = Tracking. 'Which one is it' = Identification."
+  ]},
+
+ {topic:"Monitoring and Event Management",
+  overview:"An event is any change of state significant to the management of a service or configuration item. Classify every event into one of three types by asking: is anything wrong, and has a threshold been crossed?",
+  concepts:[
+   ["Informational","Normal status, NO action needed. Started on time, completed successfully, returned to normal, expected change."],
+   ["Warning","Approaching a threshold; action may be needed SOON; service still operating normally / no user impact yet."],
+   ["Exception","A threshold is BREACHED or something has failed; action required NOW; often user/service impact."]
+  ],
+  pitfalls:[
+   "Warning vs Exception is the #1 trap: NOT yet at threshold &amp; service OK = Warning; threshold breached / service down / users affected = Exception.",
+   "'Returned to normal', 'completed successfully', 'started as scheduled' = Informational &mdash; even if a warning preceded it.",
+   "A trend heading toward a critical limit but not there yet (e.g., 82% vs 90%, 18% vs 10%) = Warning.",
+   "'Unexpectedly stopped', 'no longer available', 'exceeded maximum threshold', 'sync stopped' = Exception."
+  ],
+  mnemonics:[
+   "Info = it's OK. Warning = watch it. Exception = act now.",
+   "Approaching = Warning. Arrived/breached = Exception."
+  ]},
+
+ {topic:"&#11088; Cheat Sheet (cross-topic)",
+  cheat:true,
+  overview:"The highest-yield facts across all seven topics &mdash; skim this last before the quiz. Most questions are scenario-based: map the story to the right keyword.",
+  concepts:[
+   ["Utility / Warranty","Utility = WHAT (capability). Warranty = HOW WELL (availability, capacity, security, continuity)."],
+   ["Output / Outcome","Output = deliverable produced. Outcome = result enabled for a stakeholder."],
+   ["Customer / User","Customer approves &amp; funds. User uses it daily. Sponsor authorizes budget."],
+   ["Value","Subjective + co-created (beta tests, workshops, feedback = co-creation)."],
+   ["4 Dimensions","People (culture/roles/adoption), I&amp;T (data/systems), Partners (vendors), Value-streams (workflow/process)."],
+   ["Guiding Principles (5)","Focus on Value &middot; Start Where You Are &middot; Progress Iteratively w/ Feedback &middot; Collaborate &amp; Promote Visibility &middot; Keep It Simple &amp; Practical."],
+   ["SVC = PIEDOT","Plan (strategy) &middot; Improve (optimize) &middot; Engage (stakeholders) &middot; Design&amp;Transition (validate/release) &middot; Obtain/Build (acquire/build) &middot; Deliver&amp;Support (run/restore)."],
+   ["Operation balances","Internal&harr;External &middot; Stability&harr;Responsiveness &middot; Reactive&harr;Proactive &middot; Quality&harr;Cost."],
+   ["ITAM activities","Identification (tag) &middot; Ownership (accountable) &middot; Tracking (location) &middot; Register (repository) &middot; Lifecycle (whole life) &middot; Retirement/Disposal (secure end)."],
+   ["Event types","Informational (OK) &middot; Warning (approaching threshold, still OK) &middot; Exception (breached/failed, act now)."]
+  ],
+  pitfalls:[],
+  mnemonics:[
+   "When stuck, name the TWO things being confused and pick the one the scenario most directly illustrates.",
+   "Watch absolute words (always, never, exclusively, only) &mdash; they often flag the situation, not a wrong choice."
+  ]}
+];
+
+const TIPS_BYTYPE = [
+ ["Single best answer (multiple choice)","Most ITSYSOP questions ask for the concept 'most directly illustrated'. Read the LAST sentence first &mdash; it tells you what is actually asked. Eliminate obviously-wrong options, then choose the one that fits the scenario most directly, not just plausibly. Beware near-duplicate distractors (e.g., Utility vs Outcome) and absolute words (always, never, exclusively)."],
+ ["Choose two / three (multi-select)","Eliminate down to exactly the number requested &mdash; no more, no fewer. Watch for reversed or near-duplicate pairs where only one of the two is correct. If two options say almost the same thing, usually neither or only one is right."],
+ ["Fill in the blank (short answer)","Use the exact course vocabulary. For Service Value Chain the only accepted spellings are Plan, Improve, Engage, Obtain/Build, Design and Transition, Deliver and Support. For ITAM use Asset Identification, Asset Ownership, Asset Tracking, Asset Register Management, Asset Lifecycle Management, Asset Retirement and Disposal. (This app is case/space-insensitive, but the real Canvas quiz is case-sensitive &mdash; type it cleanly.)"],
+ ["Matching","Lock in the rows you are certain about first, then use elimination on the remaining pool. A confident pairing removes a wrong option from every other row."],
+ ["Sequencing / ordering","Anchor the step you are surest about &mdash; usually the first or the last &mdash; then place the rest relative to it. Re-read the ordered list once before submitting."]
+];
+
+const TIPS_SCENARIO = [
+ ["tip-keyconcepts","Utility vs Warranty vs Output vs Outcome","1) Find the last sentence &mdash; what is being asked? 2) New feature/capability the user can now do = Utility. 3) A guarantee (availability %, security, capacity) = Warranty. 4) The thing produced = Output. 5) The measurable result/benefit (complaints down, wait times down) = Outcome. For roles: the approver/funder = Customer, the daily user = User. (See Key Concepts Q1&ndash;Q10.)"],
+ ["tip-dimensions","Four Dimensions root-cause","Ask: what actually failed? 1) People didn't adopt / weren't told / unclear roles / no training &rarr; Organizations &amp; People. 2) Data/systems not accessible or integrated &rarr; Information &amp; Technology. 3) A vendor/third party failed &rarr; Partners &amp; Suppliers. 4) The workflow has redundant steps / outdated procedures / bottlenecks &rarr; Value Streams &amp; Processes. The tool 'working fine' is a hint the problem is one of the other three dimensions. (See Q11&ndash;Q20.)"],
+ ["tip-principles","Identifying the Guiding Principle","Map the behaviour: 'analyze current state / keep what works' = Start Where You Are; 'pilot small, add over time, feedback' = Progress Iteratively with Feedback; 'cross-team, publish updates/transparency' = Collaborate &amp; Promote Visibility; 'judge by value/outcome not activity counts' = Focus on Value; 'cut steps/forms/approvals' = Keep It Simple &amp; Practical. (See Q21&ndash;Q30.)"],
+ ["tip-svc","Service Value Chain (PIEDOT) activity","Keyword &rarr; activity: strategy/priorities/direction = Plan; analyze + fix/prevent = Improve; workshops/understand needs = Engage; build/develop/integrate/customize = Obtain/Build; UAT/validate/document/prepare release = Design &amp; Transition; restore/handle incident/run = Deliver &amp; Support. Distinguish Plan (future direction) from Improve (fix existing), and Obtain/Build (make it) from Design &amp; Transition (get it release-ready). (See Q31&ndash;Q40.)"],
+ ["tip-operation","Service Operation balance","Name the two competing forces in the story. Excellent technical metric but unhappy customers = Internal vs External. Slow/test/add controls for reliability, or wait for maintenance window = Stability vs Responsiveness. Act after a complaint = Reactive; act before degradation via trends = Reactive vs Proactive. Pay premium for redundancy, or go cheap-with-issues = Quality vs Cost. (See Q41&ndash;Q50.)"],
+ ["tip-itam","IT Asset Management activity","Unique tag to tell devices apart = Asset Identification. Accountable owner = Asset Ownership. Where it is / who holds it / last location = Asset Tracking. Central repository of records = Asset Register Management. Whole-life (buy&rarr;maintain&rarr;retire) = Asset Lifecycle Management. Secure wipe + recycle at end, or 'still active after replacement' = Asset Retirement &amp; Disposal. (See Q51&ndash;Q60.)"],
+ ["tip-events","Event-type classification","Two-question test: (a) Is anything wrong or has a threshold been breached? (b) Is the service still operating normally? Normal + no action = Informational (started on time, completed, returned to normal). Approaching a threshold but service still OK = Warning (82% vs 90%; 18% vs 10%). Breached / failed / unavailable / users affected = Exception (service stopped, sync halted, max threshold exceeded). (See Q61&ndash;Q70.)"]
+];
+
+/* ===================== STATE ===================== */
+const STORE_KEY = "itsysop_study_v1";
+let state = loadState();
+let scope = "All";
+let current = null;
+let answered = false;
+
+function loadState(){
+  try{ const s = JSON.parse(localStorage.getItem(STORE_KEY)); if(s && s.progress) return s; }catch(e){}
+  return {progress:{}};
+}
+function saveState(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+function prog(id){ return state.progress[id] || {level:0,correct:0,wrong:0,seen:0,last:0}; }
+
+/* ===================== HELPERS ===================== */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function norm(s){ return (s||"").toString().toLowerCase().replace(/\s+/g,' ').replace(/[^a-z0-9 /]/g,'').trim(); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ===================== TABS ===================== */
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const t=b.dataset.tab;
+    document.querySelectorAll('.tabview').forEach(v=>v.classList.remove('active'));
+    document.getElementById(t).classList.add('active');
+    if(t==='dash') renderDashboard();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+function gotoTab(t){ document.querySelector('nav.tabs button[data-tab="'+t+'"]').click(); }
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  const total = BANK.length;
+  let mastered=0; const segAll=[0,0,0,0];
+  BANK.forEach(q=>{ const l=prog(q.id).level; segAll[l]++; if(l===3) mastered++; });
+  document.getElementById('overall').innerHTML =
+    '<b>'+mastered+' / '+total+'</b> mastered &nbsp;<span class="muted">('+segAll[0]+' unseen &middot; '+segAll[1]+' beginner &middot; '+segAll[2]+' guru &middot; '+segAll[3]+' master)</span>';
+  document.getElementById('overallBar').innerHTML = barSegs(segAll,total);
+
+  const chips=document.getElementById('topicChips');
+  chips.innerHTML='';
+  ['All'].concat(TOPICS).forEach(t=>{
+    const c=document.createElement('span');
+    c.className='chip'+(scope===t?' active':'');
+    c.textContent = t==='All' ? 'All topics' : t;
+    c.onclick=()=>{ scope=t; renderDashboard(); };
+    chips.appendChild(c);
+  });
+
+  const tp=document.getElementById('topicProgress'); tp.innerHTML='';
+  TOPICS.forEach(t=>{
+    const qs=BANK.filter(q=>q.topic===t);
+    const seg=[0,0,0,0]; let m=0;
+    qs.forEach(q=>{const l=prog(q.id).level;seg[l]++;if(l===3)m++;});
+    const row=document.createElement('div'); row.className='topicrow';
+    row.innerHTML='<div class="th"><span class="tn">'+t+'</span><span class="tc">'+m+'/'+qs.length+' mastered</span></div>'+barSegs(seg,qs.length);
+    tp.appendChild(row);
+  });
+  document.getElementById('studyScope').textContent = scope==='All'?'All topics':scope;
+}
+function barSegs(seg,total){
+  if(total===0) return '<div class="bar"></div>';
+  let h='<div class="bar">';
+  for(let l=0;l<4;l++){ const w=seg[l]/total*100; if(w>0) h+='<span class="seg'+l+'" style="width:'+w+'%"></span>'; }
+  return h+'</div>';
+}
+
+document.getElementById('btnStart').onclick=()=>{ gotoTab('study'); nextQuestion(); };
+document.getElementById('btnWeak').onclick=()=>{ gotoTab('study'); nextQuestion(true); };
+document.getElementById('btnReset').onclick=()=>{
+  if(confirm('Reset all progress? This cannot be undone.')){ state={progress:{}}; saveState(); renderDashboard(); document.getElementById('qcontainer').innerHTML=''; }
+};
+document.getElementById('btnChangeScope').onclick=()=>{ gotoTab('dash'); };
+
+/* ===================== STUDY ENGINE ===================== */
+function pool(){ return scope==='All' ? BANK : BANK.filter(q=>q.topic===scope); }
+
+function pickNext(weakest){
+  let qs = pool().slice();
+  qs.sort((a,b)=>{
+    const pa=prog(a.id), pb=prog(b.id);
+    if(pa.level!==pb.level) return pa.level-pb.level;
+    if(pa.last!==pb.last) return pa.last-pb.last;
+    return a.id-b.id;
+  });
+  if(weakest){ qs=qs.filter(q=>prog(q.id).level<3); if(qs.length===0) qs=pool().slice().sort((a,b)=>prog(a.id).last-prog(b.id).last); }
+  if(qs.length===0) return null;
+  const lead=prog(qs[0].id).level;
+  const cluster=qs.filter(q=>prog(q.id).level===lead);
+  const front = cluster.slice(0, Math.min(cluster.length, 6));
+  return front[Math.floor(Math.random()*front.length)];
+}
+
+function nextQuestion(weakest){
+  const q = pickNext(weakest);
+  document.getElementById('studyScope').textContent = scope==='All'?'All topics':scope;
+  if(!q){ document.getElementById('qcontainer').innerHTML='<p class="muted">No questions in this scope.</p>'; return; }
+  answered=false;
+  let view={q:q};
+  if(q.type==='single'||q.type==='multi'){
+    const idx=q.options.map((_,i)=>i);
+    view.order=shuffle(idx);
+  } else if(q.type==='match'){
+    view.rightPool=shuffle(q.pairs.map(p=>p.right));
+  } else if(q.type==='sequence'){
+    view.seq=shuffle(q.sequence.slice());
+  }
+  current=view;
+  renderQuestion();
+  updateStudyProgress();
+}
+
+function updateStudyProgress(){
+  const qs=pool(); let m=0; qs.forEach(q=>{if(prog(q.id).level===3)m++;});
+  document.getElementById('studyProgress').textContent = m+' / '+qs.length+' mastered in this scope';
+}
+
+function renderQuestion(){
+  const v=current, q=v.q, p=prog(q.id);
+  const c=document.getElementById('qcontainer');
+  let h='';
+  h+='<div class="qmeta"><span class="qtopic">'+esc(q.topic)+'</span>'+levelBadge(p.level)+'</div>';
+  h+='<div class="stem">'+esc(q.stem)+'</div>';
+  h+='<div id="answerArea">'+renderInput(v)+'</div>';
+  h+=tipExpander(q);
+  h+='<div id="fb"></div>';
+  h+='<div class="btn-row"><button class="btn" id="submitBtn">Submit</button></div>';
+  c.innerHTML=h;
+  document.getElementById('submitBtn').onclick=onSubmit;
+  wireInputs(v);
+}
+
+function levelBadge(l){ return '<span class="badge l'+l+'"><span class="dot d'+l+'"></span>'+LEVELS[l]+'</span>'; }
+
+function renderInput(v){
+  const q=v.q;
+  if(q.type==='single'||q.type==='multi'){
+    const inp = q.type==='single'?'radio':'checkbox';
+    let h='<div class="opts">';
+    v.order.forEach(i=>{
+      h+='<label class="opt" data-i="'+i+'"><input type="'+inp+'" name="opt" value="'+i+'"><span>'+esc(q.options[i])+'</span></label>';
+    });
+    return h+'</div>';
+  }
+  if(q.type==='fill'){
+    return '<input class="fill" id="fillInput" type="text" placeholder="Type your answer..." autocomplete="off">';
+  }
+  if(q.type==='match'){
+    let h='';
+    q.pairs.forEach((p,ri)=>{
+      h+='<div class="matchrow"><div class="ml">'+esc(p.left)+'</div><select data-ri="'+ri+'"><option value="">&mdash; choose &mdash;</option>'+
+         v.rightPool.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('')+'</select></div>';
+    });
+    return h;
+  }
+  if(q.type==='sequence'){
+    let h='<div class="seqlist" id="seqList">';
+    v.seq.forEach((s,i)=>{
+      h+='<div class="seqitem" data-i="'+i+'"><span>'+esc(s)+'</span><span class="sctrl"><button data-dir="up">&#9650;</button><button data-dir="down">&#9660;</button></span></div>';
+    });
+    return h+'</div>';
+  }
+  return '';
+}
+
+function wireInputs(v){
+  const q=v.q;
+  if(q.type==='single'||q.type==='multi'){
+    document.querySelectorAll('.opt').forEach(o=>{ o.addEventListener('click',e=>{ if(answered) return; const inp=o.querySelector('input'); if(e.target!==inp){ if(inp.type==='radio'){inp.checked=true;} else {inp.checked=!inp.checked;} } }); });
+    if(q.type==='single'){ document.addEventListener('keydown',enterHandler); }
+  }
+  if(q.type==='fill'){
+    const fi=document.getElementById('fillInput'); fi.focus();
+    fi.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); onSubmit(); } });
+  }
+  if(q.type==='sequence'){
+    document.querySelectorAll('#seqList .seqitem button').forEach(b=>{
+      b.addEventListener('click',()=>{ if(answered) return; moveSeq(b.closest('.seqitem'), b.dataset.dir); });
+    });
+  }
+}
+function enterHandler(e){ if(e.key==='Enter' && !answered && current && current.q.type==='single'){ e.preventDefault(); onSubmit(); } }
+function moveSeq(item,dir){
+  const list=document.getElementById('seqList');
+  if(dir==='up' && item.previousElementSibling) list.insertBefore(item,item.previousElementSibling);
+  if(dir==='down' && item.nextElementSibling) list.insertBefore(item.nextElementSibling,item);
+}
+
+function tipExpander(q){
+  const anchor=TOPIC_TIP[q.topic];
+  return '<details class="tipx"><summary>&#128161; Tips for this type</summary><div class="tipbody">'+
+    typeTipText(q.type)+' <a href="#" onclick="gotoTipsAnchor(\''+anchor+'\');return false;">Open the full scenario method &rarr;</a></div></details>';
+}
+function typeTipText(t){
+  if(t==='single') return 'Read the last sentence to see what is actually asked, eliminate near-duplicate distractors, and pick the option most <em>directly</em> illustrated.';
+  if(t==='multi') return 'Choose exactly the number requested; watch reversed or near-duplicate distractors.';
+  if(t==='fill') return 'Use the exact course term (graded case/space-insensitive here; the real Canvas quiz is case-sensitive).';
+  if(t==='match') return 'Lock the certain rows first, then eliminate the rest.';
+  if(t==='sequence') return 'Anchor the known first or last step, then order the rest around it.';
+  return '';
+}
+function gotoTipsAnchor(id){ gotoTab('tips'); const el=document.getElementById(id); if(el){ el.scrollIntoView({behavior:'smooth',block:'start'}); el.style.transition='background .4s'; el.style.background='rgba(79,156,249,.10)'; setTimeout(()=>el.style.background='',1200);} }
+
+/* ===================== GRADING ===================== */
+function onSubmit(){
+  if(answered){ nextQuestion(); return; }
+  const v=current,q=v.q;
+  let correct=false;
+  if(q.type==='single'||q.type==='multi'){
+    const picks=[].slice.call(document.querySelectorAll('.opt input:checked')).map(i=>parseInt(i.value));
+    if(picks.length===0){ flash('Pick an answer first.'); return; }
+    const want=new Set(q.correct), got=new Set(picks);
+    correct = want.size===got.size && [...want].every(x=>got.has(x));
+    revealOptions(picks);
+  } else if(q.type==='fill'){
+    const val=document.getElementById('fillInput').value;
+    if(!val.trim()){ flash('Type an answer first.'); return; }
+    const accept=(q.accept||[q.answer]).map(norm);
+    correct = accept.includes(norm(val));
+    document.getElementById('fillInput').disabled=true;
+    document.getElementById('fillInput').style.borderColor = correct?'var(--green)':'var(--red)';
+  } else if(q.type==='match'){
+    let all=true;
+    document.querySelectorAll('select[data-ri]').forEach(s=>{
+      const ri=parseInt(s.dataset.ri); const want=q.pairs[ri].right;
+      if(norm(s.value)!==norm(want)) all=false;
+      s.disabled=true; s.style.borderColor = norm(s.value)===norm(want)?'var(--green)':'var(--red)';
+    });
+    correct=all;
+  } else if(q.type==='sequence'){
+    const order=[].slice.call(document.querySelectorAll('#seqList .seqitem span:first-child')).map(s=>s.textContent);
+    correct = order.length===q.sequence.length && order.every((x,i)=>norm(x)===norm(q.sequence[i]));
+    document.querySelectorAll('#seqList .seqitem button').forEach(b=>b.disabled=true);
+  }
+  answered=true;
+  document.removeEventListener('keydown',enterHandler);
+  const fromLevel = prog(q.id).seen===0 ? 0 : prog(q.id).level;
+  applyLeveling(q.id,correct);
+  showFeedback(correct, fromLevel);
+  const sb=document.getElementById('submitBtn'); sb.textContent='Next'; sb.onclick=()=>nextQuestion();
+  sb.focus();
+  updateStudyProgress();
+}
+
+function revealOptions(picks){
+  const q=current.q, ps=new Set(picks);
+  document.querySelectorAll('.opt').forEach(o=>{
+    const i=parseInt(o.dataset.i);
+    o.classList.add('disabled');
+    o.querySelector('input').disabled=true;
+    const isCorrect=q.correct.includes(i), isPicked=ps.has(i);
+    if(isCorrect){ o.classList.add('correct'); o.insertAdjacentHTML('beforeend','<span class="mark">&#10003;</span>'); }
+    else if(isPicked){ o.classList.add('wrong'); o.insertAdjacentHTML('beforeend','<span class="mark">&#10007;</span>'); }
+  });
+}
+
+function correctAnswerText(q){
+  if(q.type==='single'||q.type==='multi') return q.correct.map(i=>q.options[i]).join(', ');
+  if(q.type==='fill') return q.answer;
+  if(q.type==='match') return q.pairs.map(p=>p.left+' -> '+p.right).join('; ');
+  if(q.type==='sequence') return q.sequence.join('  ->  ');
+  return '';
+}
+
+function applyLeveling(id,correct){
+  const p=Object.assign({},prog(id));
+  if(correct){ p.level=Math.min(p.level+1,3); p.correct++; }
+  else { p.level=Math.max(p.level-1,1); p.wrong++; }
+  p.seen++; p.last=Date.now();
+  state.progress[id]=p; saveState();
+}
+
+function showFeedback(correct, fromLevel){
+  const q=current.q, p=prog(q.id);
+  const toLevel=p.level;
+  let dirClass='flat', arrow='';
+  if(toLevel>fromLevel){ dirClass='up'; arrow=' ▲'; }
+  else if(toLevel<fromLevel){ dirClass='down'; arrow=' ▼'; }
+  const trans='<span class="transition '+dirClass+'">'+LEVELS[fromLevel]+' → '+LEVELS[toLevel]+arrow+'</span>';
+  let h='<div class="feedback '+(correct?'ok':'no')+'">';
+  h+='<div class="fhead">'+(correct?'<span style="color:var(--green)">&#10003; Correct</span>':'<span style="color:var(--red)">&#10007; Incorrect</span>')+trans+'</div>';
+  if(!correct || q.type==='fill' || q.type==='match' || q.type==='sequence'){
+    h+='<div class="answerline">Correct answer: <b>'+esc(correctAnswerText(q))+'</b></div>';
+  }
+  h+='<div class="expl">'+esc(q.explanation)+'</div>';
+  h+='</div>';
+  document.getElementById('fb').innerHTML=h;
+}
+function flash(msg){ const fb=document.getElementById('fb'); fb.innerHTML='<div class="feedback no" style="border-color:var(--border)"><div class="expl">'+esc(msg)+'</div></div>'; }
+
+/* ===================== REVIEWER ===================== */
+function renderReviewer(){
+  const nav=document.getElementById('revNav'); nav.innerHTML='';
+  REVIEWER.forEach((r,i)=>{
+    const b=document.createElement('button'); b.innerHTML=r.topic; if(i===0)b.classList.add('active');
+    b.onclick=()=>{ document.querySelectorAll('#revNav button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); showReviewer(i); };
+    nav.appendChild(b);
+  });
+  showReviewer(0);
+}
+function showReviewer(i){
+  const r=REVIEWER[i]; const c=document.getElementById('revContent');
+  let h='<h2 style="margin-top:0">'+r.topic+'</h2>';
+  h+='<p>'+r.overview+'</p>';
+  if(r.concepts && r.concepts.length){
+    h+='<h3>'+(r.cheat?'Highest-yield facts':'Key concepts')+'</h3><table class="kv"><tbody>';
+    r.concepts.forEach(c2=>{ h+='<tr><td>'+c2[0]+'</td><td>'+c2[1]+'</td></tr>'; });
+    h+='</tbody></table>';
+  }
+  if(r.pitfalls && r.pitfalls.length){
+    h+='<h3>Common pitfalls &amp; confusions</h3><ul class="tight">';
+    r.pitfalls.forEach(p=>h+='<li>'+p+'</li>'); h+='</ul>';
+  }
+  if(r.mnemonics && r.mnemonics.length){
+    h+='<h3>Mnemonics</h3>';
+    r.mnemonics.forEach(m=>h+='<div class="mnem">'+m+'</div>');
+  }
+  c.innerHTML=h; c.scrollTop=0;
+}
+
+/* ===================== TIPS ===================== */
+function renderTips(){
+  const c=document.getElementById('tipsContent');
+  let h='<h2 style="margin-top:0">Scenario tips</h2>';
+  h+='<p class="muted">The quiz is mostly scenario-based &mdash; you apply concepts, you don’t memorize definitions. Use these tactics by question type, then the step-by-step method for each recurring scenario.</p>';
+  h+='<h3>Tactics by question type</h3><table class="kv"><tbody>';
+  TIPS_BYTYPE.forEach(t=>{ h+='<tr><td>'+t[0]+'</td><td>'+t[1]+'</td></tr>'; });
+  h+='</tbody></table>';
+  h+='<h3 style="margin-top:24px">Recurring scenarios &amp; how to crack them</h3>';
+  TIPS_SCENARIO.forEach(s=>{
+    h+='<div class="scenario" id="'+s[0]+'"><h4>'+s[1]+'</h4><div>'+s[2]+'</div></div>';
+  });
+  c.innerHTML=h;
+}
+
+/* ===================== INIT ===================== */
+renderDashboard();
+renderReviewer();
+renderTips();
+</script>
+</body>
+</html>
